@@ -126,6 +126,8 @@ export function profile(
   return mesh(parent, material, geometry, x, y, z - depth / 2)
 }
 export function canvasMap(w: number, h: number, paint: (c: CanvasRenderingContext2D) => void) {
+  // Geometry and kinematics can also be inspected without a browser.
+  if (typeof document === 'undefined') return new T.Texture()
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = h

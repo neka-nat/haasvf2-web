@@ -15,7 +15,7 @@ import {
   canvasMap,
   type XYZ,
 } from './parts'
-import { modelBadge, warnings, specLabel, emblem } from './labels'
+import { machinePlate, warnings, specLabel } from './labels'
 import { cabinetKeys, cabinetMonitor, type MachineState } from './monitor'
 
 // Soft occlusion at joints where the narrow overhangs are sub-pixel from afar.
@@ -174,8 +174,8 @@ function frontSides(g: T.Group) {
   shadowBelow(g, 465, 249, 891, 1108, 654, 0.48)
   shadowBelow(g, 439, 93, 876, 797, 654)
   shadowBelow(g, 1137, 66, 0, 787, 715)
-  // VF badge, socket shelf and inspection shelves.
-  decal(g, modelBadge(), 353, 208, -890, 1618, 654)
+  // Machine plate, socket shelf and inspection shelves.
+  decal(g, machinePlate('VMC'), 320, 180, -890, 1618, 654)
   decal(g, specLabel(), 134, 203, -982, 1130, 654)
   decal(g, warnings(), 213, 191, -790, 1136, 654)
   decal(g, warnings(2), 71, 55, -636, 868, 654)
@@ -289,17 +289,7 @@ function machinePanel(parent: T.Group) {
   box(g, m.black, 302, 223, 16, 54, 107, 7, 6)
   box(g, m.satin, 130, 69, 229, 98, 181, -338, 6)
   for (const x of [-217, 217]) for (const y of [-230, -137, 97, 232]) bolt(g, x, y, 4)
-  const face = canvasMap(192, 192, (c) => {
-    c.beginPath()
-    c.arc(93, 98, 82, 0, 2 * Math.PI)
-    c.fillStyle = '#a20016'
-    c.fill()
-    c.strokeStyle = '#60656a'
-    c.lineWidth = 10
-    c.stroke()
-    emblem(c, 0, 35, 182)
-  })
-  decal(g, face, 85, 85, -162, 195, 5)
+  decal(g, machinePlate('CNC'), 82, 47, -162, 195, 5)
   const button = (x: number, y: number, r: number, mat: T.Material) => {
     cylinder(g, m.chrome, r + 5, 11, x, y, 9).rotation.x = Math.PI / 2
     cylinder(g, mat, r, 14, x, y, 15).rotation.x = Math.PI / 2

@@ -2,6 +2,7 @@
   "name": "haasvf2-web",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Browser-based VF-2 mill and CNC pendant simulator with Three.js",
   "engines": {
@@ -9,12 +10,12 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
+    "build": "node scripts/notices.mjs && tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "tsx --test tests/*.test.ts",
     "test:browser": "node tests/browser.mjs",
     "notices": "node scripts/notices.mjs",
-    "standalone": "tsc --noEmit && node scripts/standalone.mjs",
+    "standalone": "node scripts/notices.mjs && tsc --noEmit && node scripts/standalone.mjs",
     "test:standalone": "node tests/browser.mjs --standalone",
     "format": "prettier --write src tests scripts *.ts index.html",
     "format:check": "prettier --check src tests scripts *.ts index.html"

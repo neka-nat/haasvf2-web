@@ -2,9 +2,11 @@
 
 **English** · [日本語](README.ja.md)
 
-**[Open the simulator](https://haasvf2-web.vercel.app/)** · [Operator guide (Japanese)](docs/operation.md)
+**[Open the simulator](https://haasvf2-web.vercel.app/)** · [Operator guide (Japanese)](docs/operation.md) · [License](#license-and-reuse)
 
-Simulate a Haas VF-2 three-axis vertical machining center in your browser. A virtual CNC controller connects the pendant keys, jog handle, and NC programs to a Three.js model of the machine and workpiece. Follow the active block and coordinates on the LCD as the table moves, the spindle turns, and each tool cuts the workpiece.
+This independent, unofficial simulator models a Haas VF-2 three-axis vertical machining center in your browser. Haas Automation, Inc. has no affiliation with the project and has not sponsored or endorsed it.
+
+A virtual CNC controller connects the pendant keys, jog handle, and NC programs to a Three.js model of the machine and workpiece. Follow the active block and coordinates on the LCD as the table moves, the spindle turns, and each tool cuts the workpiece.
 
 ![VF-2 machine and control pendant at startup](docs/simulator.png)
 
@@ -71,7 +73,8 @@ Open the local URL printed in the terminal. If the 3D view is slow, check that y
 
 | Command | Purpose |
 | --- | --- |
-| `npm run build` | Type-check the project and build the static site in `dist/`. |
+| `npm run build` | Refresh notices, type-check the project and build the static site in `dist/`. |
+| `npm run notices` | Regenerate `public/third-party.txt` from the installed packages and [additional Three.js notices](licenses/three-additional.txt). |
 | `npm run preview` | Serve the built site from `dist/` locally. |
 | `npm run standalone` | Create `release/VF-2-Simulator.html` with the code, fonts, sample programs, and license notices embedded. |
 | `npm test` | Run unit tests for the CNC controller, pendant, offsets, and material removal. |
@@ -107,4 +110,10 @@ The controller and the machine model are separate, following the architecture in
 - [src/scene](src/scene) models the enclosure, spindle, tools, tool changer, vise, workpiece, and cameras. The geometry follows the [VF-2 specifications](https://www.haas.co.uk/machines/vf-2/) and [machine layout drawing](https://pub-aem.haascnc.com/content/dam/haascnc/pdp_feed/mld/vf-2_mld__1_2023.pdf).
 - [src/ui](src/ui) contains the Japanese in-app guide, program editor, setup dialog, simulator settings, keyboard shortcuts, and synthesized sounds.
 
-Haas, VF-2, and related marks identify the machine being simulated. See [third-party.txt](public/third-party.txt) for library and font licenses.
+## License and reuse
+
+The original code, documentation and sample NC programs are available under the [MIT License](LICENSE). You may use, modify and redistribute them free of charge, including in commercial products. Keep the copyright and permission notices with copies or substantial portions of the software. Feedback and contributions are welcome.
+
+The license covers only rights the contributors can grant. It does not grant rights to third-party trademarks, logos, protected machine designs or control panel artwork. If you adapt this project for another machine, we recommend using original or appropriately licensed branding, models and interface designs. See [Trademarks and third-party rights](TRADEMARKS.md).
+
+Libraries, icons and fonts retain [their own licenses](public/third-party.txt). Both the web and offline builds include all three documents under **操作ガイド → ライセンス** (Guide → Licenses).

@@ -7,6 +7,12 @@
 !/index.html
 !/tsconfig.json
 !/vite.config.ts
+!/LICENSE
+!/TRADEMARKS.md
+!/licenses
+!/scripts
+/scripts/*
+!/scripts/notices.mjs
 !/src
 !/examples
 !/public

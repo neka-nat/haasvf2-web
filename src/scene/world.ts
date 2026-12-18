@@ -34,7 +34,7 @@ export function createWorld(
   renderer.toneMapping = T.NeutralToneMapping
   renderer.toneMappingExposure = 1.03
   const canvas = renderer.domElement
-  canvas.setAttribute('aria-label', 'VF-2 3D ビュー')
+  canvas.setAttribute('aria-label', '立形マシニングセンタの 3D ビュー')
   host.prepend(canvas)
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(30, 1, 2, 29000)
@@ -53,7 +53,8 @@ export function createWorld(
   const inside = group(body)
   const auger = interior(inside)
   const work = table(inside, s.stock)
-  const head = spindle(inside)
+  const overhead = group(inside)
+  const head = spindle(overhead)
   const path = previewLines(work.slide)
   const updateChips = chips(work.slide)
   let drifting = false
@@ -186,7 +187,8 @@ export function createWorld(
     dirty = true
     lastWork.set(s.physical.x, 0, s.physical.y)
     outer.group.visible = view === 'machine'
-    head.moving.visible = view !== 'top'
+    // Keep the stock measurable even when a tool change is paused overhead.
+    overhead.visible = view !== 'top'
     indicator.visible = view === 'top'
     if (!transition) snapView(1)
   }
@@ -299,7 +301,7 @@ export function createWorld(
     camera.updateProjectionMatrix()
     orientation()
     for (const l of studioScene.lights) l.visible = s.light && s.powered
-    indicator.visible = view === 'top' && !points && !!s.modal.tool
+    indicator.visible = view === 'top' && !points && !s.toolChange && !!s.modal.tool
     indicator.position.y = VF2.tableHeight + s.stock.top + 1
     indicator.scale.setScalar((TOOLS[s.modal.tool - 1]?.diameter ?? 12) * 0.5)
     outer.update(s)

@@ -1,55 +1,34 @@
 import { canvasMap } from './parts'
 
-type Ctx = CanvasRenderingContext2D
-export function emblem(c: Ctx, x: number, y: number, w: number, color = '#ffffff') {
-  c.save()
-  c.translate(x, y)
-  c.scale(w / 100, w / 100)
-  c.fillStyle = color
-  c.fill(
-    new Path2D(
-      'M6 39 L43 39 64 4 81 4 43 68 26 68 35 53 0 53 Z M53 39 Q60 38 64 41 L86 4 103 4 65 68 48 68 Q58 53 46 53Z',
-    ),
-  )
-  c.restore()
-}
-export function towerBadge() {
-  return canvasMap(512, 500, (c) => {
-    c.fillStyle = '#cc1026'
-    c.fillRect(66, 60, 410, 414)
-    emblem(c, 0, -5, 492)
-    c.fillStyle = 'white'
-    c.transform(1, 0, -0.32, 1, 186, 0)
-    c.font = 'italic 1000 116px Arial, sans-serif'
-    c.fillText('HAAS', 30, 437, 389)
-    c.fillRect(-38, 387, 92, 11)
+// Generic equipment markings for the enclosure and the simulated pendant.
+export function machinePlate(text: 'VMC' | 'CNC') {
+  return canvasMap(512, 288, (c) => {
+    c.fillStyle = '#172e44'
+    c.fillRect(0, 0, 512, 288)
+    c.lineWidth = 6
+    c.strokeStyle = '#b9c6d2'
+    c.strokeRect(8, 8, 496, 272)
+    c.fillStyle = '#f5f9fd'
+    c.textAlign = 'center'
+    c.font = 'bold 160px Arial, sans-serif'
+    c.fillText(text, 256, 184)
+    c.fillStyle = '#59d6d0'
+    c.fillRect(92, 222, 328, 13)
   })
 }
-export function modelBadge() {
-  return canvasMap(768, 452, (c) => {
-    c.fillStyle = '#cf0c27'
-    c.fillRect(63, 55, 364, 365)
-    c.font = '1000 315px Arial, sans-serif'
-    c.lineWidth = 19
-    c.strokeStyle = '#bb1020'
-    c.save()
-    c.scale(0.83, 1.2)
-    c.strokeText('VF', 12, 235)
-    c.fillStyle = '#fff'
-    c.fillText('VF', 12, 235)
-    c.restore()
-    c.beginPath()
-    c.arc(356, 358, 45, 0, 2 * Math.PI)
-    c.strokeStyle = '#fff'
-    c.lineWidth = 8
-    c.stroke()
-    emblem(c, 301, 322, 103)
-    c.fillStyle = '#14171b'
-    c.scale(0.91, 1)
-    c.font = '1000 518px Arial, sans-serif'
-    c.fillText('2', 505, 421, 294)
+
+export function zAxisLabel() {
+  return canvasMap(256, 256, (c) => {
+    c.fillStyle = '#e2e9ef'
+    c.fill(new Path2D('M24 85L66 24L108 85H76V226H56V85Z'))
+    c.font = 'bold 140px Arial, sans-serif'
+    c.fillText('Z', 126, 225)
+    c.fillStyle = '#59d6d0'
+    c.fillRect(130, 63, 80, 16)
+    c.fillRect(162, 31, 16, 80)
   })
 }
+
 export function warnings(count = 3) {
   return canvasMap(384, 60 + 96 * count, (c) => {
     c.fillStyle = '#fafafa'
@@ -99,7 +78,7 @@ export function specLabel() {
     c.fillRect(0, 0, 256, 46)
     c.fillStyle = 'white'
     c.font = '900 29px sans-serif'
-    c.fillText('VF SERIES', 36, 34)
+    c.fillText('3-AXIS MILL', 36, 34)
     c.fillStyle = '#222'
     c.strokeRect(75, 66, 100, 98)
     c.strokeRect(48, 81, 152, 58)

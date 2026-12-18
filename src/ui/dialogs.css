@@ -259,6 +259,7 @@
   overflow-x: auto;
 }
 .guide-tabs {
+  flex-wrap: wrap;
   border-bottom: 1px solid #d6dde6;
 }
 .guide-tabs button {
@@ -271,6 +272,42 @@
 .guide-tabs [aria-pressed='true'] {
   color: var(--primary);
   border-color: #cf2736;
+}
+.licenses {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #39485a;
+  user-select: text;
+}
+.licenses p {
+  margin-bottom: 12px;
+}
+.licenses details {
+  border-bottom: 1px solid var(--hairline);
+}
+.licenses summary {
+  color: var(--primary);
+  font-weight: 650;
+  padding: 10px 0;
+  cursor: pointer;
+}
+.licenses summary small {
+  display: block;
+  padding-left: 15px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+}
+.licenses pre {
+  margin: 0 0 12px;
+  max-height: min(40dvh, 340px);
+  overflow: auto;
+  padding: 12px;
+  background: #f3f6f9;
+  border-radius: 6px;
+  font: 12px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .steps {
   margin: 0;

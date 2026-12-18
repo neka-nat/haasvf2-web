@@ -18,16 +18,6 @@ import { Screen } from './Screen'
 import './controls.css'
 
 type Props = { s: Pendant }
-export function HMark({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" className={className} viewBox="0 0 112 76">
-      <path
-        fill="currentColor"
-        d="M6 38 45 38 65 4H82L44 70H26L36 53Q19 52 0 55ZM55 38Q64 37 66 41L87 4H105L67 70H49Q60 52 46 53Z"
-      />
-    </svg>
-  )
-}
 const scales = Array.from({ length: 100 }, (_, i) => i)
 function Wheel({ s }: Props) {
   const last = useRef<{ angle: number; fraction: number } | null>(null)
@@ -110,9 +100,7 @@ function Wheel({ s }: Props) {
             ))}
           </svg>
           <div className="mpg-wheel">
-            <div>
-              <HMark />
-            </div>
+            <div />
           </div>
           <span className="crank" />
         </div>
@@ -144,9 +132,8 @@ function RoundButton({ s, name, color }: { s: Pendant; name: string; color: stri
 function Hardware({ s }: Props) {
   return (
     <div className="hardware">
-      <div className="badge">
-        <div />
-        <HMark />
+      <div className="cnc-plate" aria-hidden="true">
+        CNC
       </div>
       <div className="switches power-group">
         <RoundButton s={s} name="POWER ON" color="green" />
@@ -272,7 +259,7 @@ const screws = [
 
 export function Controls({ s }: Props) {
   return (
-    <div className="case" aria-label="Haas NGC 操作盤">
+    <div className="case" aria-label="CNC シミュレーター操作盤">
       <div className="metal-face">
         {screws.map(([x, y], i) => (
           <i

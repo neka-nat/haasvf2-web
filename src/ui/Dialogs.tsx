@@ -349,28 +349,67 @@ const instructions = [
     ],
   ],
 ] as const
+
+const legalDocuments = [
+  ['project-license', 'MIT License', '独自のコード・文書・サンプル NC'],
+  ['trademark-notice', '商標と第三者の権利', 'Trademarks and third-party rights'],
+  ['third-party-notices', '第三者ライセンス', 'ライブラリ・アイコン・フォント'],
+] as const
+
+function Licenses() {
+  return (
+    <section className="licenses" aria-label="ライセンス">
+      <p>
+        独自のコード・文書・サンプル NC は MIT ライセンスで無償提供しています。
+        商用利用、改変、再配布が可能です。全部または重要な部分の複製には、著作権表示と許諾文を残してください。
+      </p>
+      <p>
+        Haas を含む第三者の商標、ロゴ、保護される機械外観や画面デザインの権利は含まれません。
+        他社向けに利用するときは、独自の素材や利用許諾を得た素材への置き換えを推奨します。
+      </p>
+      {legalDocuments.map(([id, title, description]) => (
+        <details key={id}>
+          <summary>
+            {title}
+            <small>{description}</small>
+          </summary>
+          <pre tabIndex={0} aria-label={title}>
+            {document.getElementById(id)?.textContent}
+          </pre>
+        </details>
+      ))}
+    </section>
+  )
+}
+
 function Help() {
   const [tab, choose] = useState(0)
+  const section = instructions[tab]
   return (
     <>
       <div className="guide-tabs">
-        {instructions.map(([name], i) => (
+        {[...instructions.map(([name]) => name), 'ライセンス'].map((name, i) => (
           <button key={i} aria-pressed={tab === i} onClick={() => choose(i)}>
             {name}
           </button>
         ))}
       </div>
-      <dl className="steps">
-        {instructions[tab][1].map(([title, desc]) => (
-          <div key={title}>
-            <dt>{title}</dt>
-            <dd>{desc}</dd>
-          </div>
-        ))}
-      </dl>
+      {section ? (
+        <dl className="steps">
+          {section[1].map(([title, desc]) => (
+            <div key={title}>
+              <dt>{title}</dt>
+              <dd>{desc}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <Licenses />
+      )}
       <p className="modal-intro">
-        Haas
-        公式ソフトではありません。Gコードは一部に対応し、干渉判定と材料除去は簡易モデルです。実機の安全確認や加工の検証には使えません。
+        Haas VF-2 を参考に独立開発した学習用シミュレーターです。Haas Automation, Inc.
+        との提携はなく、同社の公認も受けていません。 対応する G
+        コードは一部に限られ、干渉判定と材料除去は簡易モデルです。実機の安全確認や加工の検証には使えません。
       </p>
     </>
   )

@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert'
-import { mkdir, stat } from 'node:fs/promises'
+import { mkdir, readFile, stat } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
@@ -19,6 +19,38 @@ const status = (page) => page.locator('.app-header .state')
 const waitStatus = (page, value) => status(page).filter({ hasText: value }).waitFor()
 const shot = async (page, name) => {
   await page.screenshot({ path: 'test-results/' + (offline ? 'offline-' : '') + name + '.png' })
+}
+async function checkLicenses(page) {
+  assert.match(await page.title(), /非公式/)
+  assert.ok(await page.locator('.app-header').getByText('非公式', { exact: true }).isVisible())
+  assert.equal(
+    await page.locator('.app-header [aria-label="Haas"], [aria-label="Haas NGC 操作盤"]').count(),
+    0,
+  )
+  const icon = await page.locator('link[rel="icon"]').getAttribute('href')
+  if (offline)
+    assert.equal(icon, 'data:image/svg+xml;base64,' + (await readFile('public/icon.svg')).toString('base64'))
+  await button(page, '操作ガイド')
+  await button(page, 'ライセンス')
+  const guide = page.getByRole('dialog', { name: '操作ガイド' })
+  const docs = [
+    ['MIT License', 'LICENSE', 'Copyright (c) 2026 Kenta Tanaka'],
+    ['商標と第三者の権利', 'TRADEMARKS.md', 'Haas Automation, Inc.'],
+    ['第三者ライセンス', 'public/third-party.txt', 'Copyright (c) 2024, Mapbox'],
+  ]
+  for (const [title, path, notice] of docs) {
+    const summary = guide.locator('summary').filter({ hasText: title })
+    await summary.click()
+    const text = guide.locator('pre:visible')
+    const body = await text.innerText()
+    assert.ok(body.includes(notice), title)
+    assert.equal(body.trim(), (await readFile(path, 'utf8')).trim())
+    assert.ok(await text.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+    await summary.click()
+  }
+  assert.ok(await guide.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+  await button(page, '閉じる')
+  console.log('Unofficial label and complete project, trademark and third-party notices passed')
 }
 async function checkScreens(page) {
   for (const key of [
@@ -75,6 +107,7 @@ async function desktop() {
   const speed = (n) => page.locator('.speed select').selectOption(String(n))
   assert.deepEqual(await xyz(), ['0.000', '0.000', '70.000'])
   await shot(page, 'desktop')
+  await checkLicenses(page)
   console.log('Loaded ' + (offline ? 'offline HTML' : 'local production build') + ' with WebGL 2')
   if (!offline) {
     // Picking the in-scene LCD and keyboard opens their respective enlarged controls.
@@ -283,10 +316,61 @@ async function desktop() {
     'Power up, homing, door hold, file validation, editing, graphics, single block and storage passed',
   )
 }
+async function toolChange() {
+  const page = await open({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+  const click = (name) => button(page, name)
+  const stockView = async () => {
+    await click('上面')
+    await click('加工面を測定')
+    await page.waitForTimeout(850)
+    const { x, y, width, height } = await page.locator('.world canvas').boundingBox()
+    const clip = { x: x + width / 2 - 165, y: y + height / 2 - 220, width: 330, height: 440 }
+    const pixels = await page.screenshot({ clip })
+    await click('測定を終了')
+    // Compare the stock and jaws at low resolution. Shadows can vary slightly
+    // between frames, but a tool between the camera and stock hides the jaws.
+    return page.evaluate(async (png) => {
+      const image = new Image()
+      image.src = 'data:image/png;base64,' + png
+      await image.decode()
+      const ctx = document.createElement('canvas').getContext('2d')
+      ctx.drawImage(image, 0, 0, 24, 32)
+      return Array.from(ctx.getImageData(0, 0, 24, 32).data)
+    }, pixels.toString('base64'))
+  }
+  await click('機内')
+  await page.locator('.speed select').selectOption('0.5')
+  const hold = await labeled(page, 'FEED HOLD').first().elementHandle()
+  await click('ATC FWD')
+  // Stop in the same animation frame that reaches the handoff, even on software WebGL.
+  await page.waitForFunction((button) => {
+    if (document.querySelector('progress').value < 0.35) return false
+    button.click()
+    return true
+  }, hold)
+  await waitStatus(page, '一時停止')
+  const progress = () => page.locator('progress').evaluate((bar) => bar.value)
+  const held = await progress()
+  assert.ok(held < 0.78, 'Missed tool handoff')
+  await shot(page, 'atc-held')
+  const during = await stockView()
+  assert.equal(await progress(), held)
+  await click('機内')
+  await page.locator('.speed select').selectOption('5')
+  await click('CYCLE START')
+  await waitStatus(page, '待機中')
+  await screen(page).getByText('Tool 02', { exact: true }).first().waitFor()
+  const after = await stockView()
+  const changed = during.filter((value, i) => Math.abs(value - after[i]) > 16).length
+  assert.ok(changed < during.length * 0.05, 'Changer obscured the stock measurement view')
+  await page.close()
+  console.log('Tool handoff, feed hold and unobstructed stock measurement passed')
+}
 async function mobile() {
   const page = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
   const tap = (name) => labeled(page, name).first().tap()
   await shot(page, 'phone')
+  await checkLicenses(page)
   await tap('段取り')
   await page.getByLabel('Z 厚さ').fill('36')
   await tap('鋼')
@@ -340,11 +424,25 @@ async function mobile() {
       await tap('操作盤を表示')
     }
   }
+  // The guide must stay accessible even with the longest status and speed labels.
+  await page.locator('.speed select').selectOption('0.25')
+  await tap('POWER OFF')
+  await tap('POWER ON')
+  await waitStatus(page, '原点復帰待ち')
+  for (const width of [381, 320]) {
+    await page.setViewportSize({ width, height: 667 })
+    const header = page.locator('.app-header')
+    assert.ok(await header.evaluate((el) => el.scrollWidth <= el.clientWidth), 'Clipped header at ' + width)
+    const guide = await labeled(page, '操作ガイド').boundingBox()
+    assert.ok(guide && guide.x + guide.width <= width, 'Guide not fully visible at ' + width)
+  }
+  await checkLicenses(page)
   await page.close()
   console.log('Touch and responsive layout checks passed')
 }
 try {
   await desktop()
+  await toolChange()
   if (!offline) await mobile()
   assert.deepEqual(errors, [])
   console.log('No browser errors or external network requests')

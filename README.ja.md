@@ -2,9 +2,11 @@
 
 [English](README.md) · **日本語**
 
-**[ブラウザでシミュレーターを開く](https://haasvf2-web.vercel.app/)**　·　[操作ガイド](docs/operation.md)
+**[ブラウザでシミュレーターを開く](https://haasvf2-web.vercel.app/)**　·　[操作ガイド](docs/operation.md)　·　[ライセンス](#ライセンスと再利用)
 
-Haas VF-2 を題材にした、ブラウザで動く 3 軸マシニングセンタの操作シミュレーターです。Three.js で機械とワークを描画し、操作盤のキー、ジョグハンドル、NC プログラムを同じ仮想 CNC に接続しています。LCD の実行行、座標、主軸、テーブル、工具交換、加工面が連動します。
+Haas VF-2 を参考に独立開発した、ブラウザで動く非公式の 3 軸マシニングセンタシミュレーターです。Haas Automation, Inc. との提携はなく、同社の協賛・公認も受けていません。
+
+Three.js で機械とワークを描画し、操作盤のキー、ジョグハンドル、NC プログラムを同じ仮想 CNC に接続しています。LCD の実行行、座標、主軸、テーブル、工具交換、加工面が連動します。
 
 ![起動時の VF-2 と操作盤](docs/simulator.png)
 
@@ -63,6 +65,7 @@ npm run dev
 | --- | --- |
 | `npm run build` | TypeScript の型チェックと静的配信用の `dist/` |
 | `npm run preview` | ビルド済みの `dist/` をローカル配信 |
+| `npm run notices` | インストール済みのパッケージと [Three.js 関連の追加表記](licenses/three-additional.txt) から `public/third-party.txt` を再生成 |
 | `npm run standalone` | コード、フォント、サンプル、ライセンス表記を内蔵した `release/VF-2-Simulator.html` |
 | `npm test` | CNC、操作盤、補正、材料除去の単体テスト |
 | `npm run format:check` | コードの整形チェック |
@@ -97,4 +100,10 @@ vercel deploy --prod
 - [src/scene](src/scene) に機械外装、主軸、工具、工具交換装置、バイス、ワーク、カメラがあります。[VF-2 の仕様](https://www.haas.co.uk/machines/vf-2/) と [機械配置図](https://pub-aem.haascnc.com/content/dam/haascnc/pdp_feed/mld/vf-2_mld__1_2023.pdf) を形状と寸法の参考にしました。
 - [src/ui](src/ui) に日本語の操作ガイド、ファイル編集、シミュレーターの設定、ショートカット、合成音があります。
 
-Haas、VF-2 および関連する標章は機種を識別するために使用しています。依存ライブラリとフォントのライセンスは [third-party.txt](public/third-party.txt) に収録しています。
+## ライセンスと再利用
+
+独自のコード、文書、サンプル NC プログラムには [MIT ライセンス](LICENSE) を適用します。商用製品への組み込みを含め、無償で利用・改変・再配布できます。ソフトウェアの全部または重要な部分の複製には、著作権表示と許諾文を残してください。改善提案やフィードバックも歓迎します。
+
+許諾の範囲は、開発者が許諾する権限を持つ部分に限られます。第三者が保有する商標、ロゴ、保護対象となる機械の外観や操作画面のデザインは含みません。他社向けに利用する場合は、独自に制作したブランド、機械モデル、操作画面や、適切な利用許諾を得た素材への置き換えを推奨します。詳細は [商標と第三者の権利](TRADEMARKS.md) を参照してください。
+
+ライブラリ、アイコン、フォントには[各提供元のライセンス](public/third-party.txt)が適用されます。Web 版・単体 HTML 版のどちらでも **操作ガイド → ライセンス** から 3 文書の全文を確認できます。

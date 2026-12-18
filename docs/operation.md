@@ -2,6 +2,8 @@
 
 [日本語の README に戻る](../README.ja.md) · [English README](../README.md)
 
+本シミュレーターは独立開発の非公式な学習用ソフトウェアです。Haas Automation, Inc. との提携はなく、同社の公認も受けていません。Web 版・単体 HTML 版の **操作ガイド → ライセンス** から、[MIT ライセンス](../LICENSE)、[商標と第三者の権利](../TRADEMARKS.md)、[依存ソフトウェア等のライセンス](../public/third-party.txt) を確認できます。
+
 このガイドは VF-2 Simulator の操作を説明します。実機の手順書としては使えません。キーの配置と呼称は [Haas の操作盤資料](https://www.haascnc.com/service/online-operator-s-manuals/mill-operator-s-manual/mill---control-pendant.html) を、操作の流れは [ミルの操作](https://www.haascnc.com/service/online-operator-s-manuals/mill-operator-s-manual/mill---operation.html) を参考にしています。
 
 ## 仮想の段取り
@@ -57,7 +59,7 @@
 - **OPTION STOP** がオンのときは M01 で停止します。M00 は常にプログラム停止です。**BLOCK DELETE** は開始前に設定し、先頭が `/` の行を読み飛ばします。
 - **OVERRIDES** で送り、主軸、早送りの倍率を変更できます。**HANDLE FEED** と **HANDLE SPINDLE** はハンドルを対応する倍率調整に割り当てます。画面上部の 0.25〜20 倍は観察用の時間倍率です。
 - **GRAPHICS → CYCLE START** では LCD 上の XY 経路をたどります。機械座標や材料は更新されません。**PROGRAM** で通常表示へ戻ります。**F3** の 3D 経路表示は早送りが橙、切削送りが青です。
-- **全体** からメモリ運転を開始すると、初期設定では加工部へ寄ります。観察したい視点を選ぶと自動切り替えを解除できます。**上面** では主軸頭を隠し、赤い円で刃先の位置と直径を示します。
+- **全体** からメモリ運転を開始すると、初期設定では加工部へ寄ります。観察したい視点を選ぶと自動切り替えを解除できます。**上面** では主軸頭と工具マガジンを隠し、赤い円で刃先の位置と直径を示します。工具交換中は赤い円も消えます。
 
 標準の `O01001.nc` を初期状態から倍率 100% で実行したときの目安は、仮想時間約 45.8 秒、除去体積約 27.26 cm³ です。経路長、指令速度、ドウェル、仮定した工具交換時間から計算しています。加減速、主軸の立ち上がり、先読みの実機特性は含みません。
 
@@ -75,6 +77,12 @@
 | 手動入力 | **MDI** で例として `G90 G00 X20 Y10` と入力し **ENTER → CYCLE START**。以前の入力行も実行対象です。**ERASE PROGRAM** で MDI を消去できます |
 | 工具交換 | **ATC FWD / ATC REV** で次または前の工具へ。入力欄に `T03` と入れて **ATC FWD** を押すと T03 を選択できます |
 | 主軸とクーラント | 回転数を入力して **FWD / REV**、停止は **STOP**。**COOLANT** でクーラントを切り替えます |
+
+### 工具交換を観察する
+
+初期状態で **機内** を選び、速度を **0.5×** にして **ATC FWD** を押すと、T01 から T02 への交換を観察できます。マガジンの開口部から爪がホルダーの溝に入り、主軸が上がってからマガジンが回転します。次の工具を主軸に取り付けると、マガジンが左へ戻ります。**FEED HOLD** で途中の姿勢を確認し、**CYCLE START** で再開できます。
+
+形状は Haas の [20 本用工具交換装置の分解図](https://haascnc.com/content/dam/haascnc/en/service/diagrams/exploded-view-diagrams/umbrella-tool-changer---20-pocket---40-taper.pdf) を参考にした近似です。各部のすき間や動作時間はシミュレーター用の値です。
 
 ### 補正を設定する
 

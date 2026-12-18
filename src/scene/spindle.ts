@@ -14,7 +14,8 @@ import {
   canvasMap,
   type XYZ,
 } from './parts'
-import { towerBadge, warnings } from './labels'
+import { zAxisLabel, warnings } from './labels'
+import { carousel, exchangePose } from './carousel'
 import { TOOLS, VF2 } from '../cnc/machine'
 import type { Controller } from '../cnc/controller'
 
@@ -132,7 +133,7 @@ function head(parent: T.Group) {
     for (let i = 0; i < 6; i++) bolt(g, 162 * s, 143 + 44 * i, 119, 4)
     for (const y of [130, 360, 432, 1145]) bolt(g, 101 * s, y, 185, 4)
   }
-  decal(g, towerBadge(), 215, 211, 0, 1051, 186)
+  decal(g, zAxisLabel(), 155, 155, 0, 1051, 186)
   decal(g, warnings(), 161, 140, -14, 190, 186)
   cylinder(g, m.satin, 12, 11, 94, 151, 190).rotation.x = Math.PI / 2
   cylinder(g, m.black, 9, 13, 94, 151, 194).rotation.x = Math.PI / 2
@@ -151,23 +152,23 @@ function head(parent: T.Group) {
     plate.rotation.y = a
     box(plate, m.rubber, 2, 4, 3, 0, 5, 66)
   }
-  // Loc-Line style segmented coolant hoses.
+  // Feed both hoses from the side opposite the shuttle, fore and aft.
   for (const sign of [-1, 1]) {
     const path = new T.CatmullRomCurve3([
-      new T.Vector3(121 * sign, 54, 82),
-      new T.Vector3(119 * sign, 17, 91),
-      new T.Vector3(101 * sign, -14, 91),
-      new T.Vector3(73 * sign, -37, 68),
+      new T.Vector3(121, 54, 82 * sign),
+      new T.Vector3(119, 17, 91 * sign),
+      new T.Vector3(101, -14, 91 * sign),
+      new T.Vector3(73, -37, 68 * sign),
     ])
-    cylinder(g, m.brass, 13, 22, 121 * sign, 38, 82, 13, 6)
+    cylinder(g, m.brass, 13, 22, 121, 38, 82 * sign, 13, 6)
     for (let j = 0; j < 10; j++) {
       const t = (j + 2) / 12
       const o = cylinder(g, m.blue, 12, 12, 0, 0, 0, 8, 14)
       o.position.copy(path.getPointAt(t))
       o.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), path.getTangentAt(t))
     }
-    const nozzle = cylinder(g, m.orange, 11, 29, 64 * sign, -43, 60, 5, 16)
-    nozzle.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(sign, 0.7, 1).normalize())
+    const nozzle = cylinder(g, m.orange, 11, 29, 64, -43, 60 * sign, 5, 16)
+    nozzle.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(1, 0.7, sign).normalize())
     tube(g, m.rubber, 10, [
       [sign * 105, 127, -295],
       [sign * 201, 180, -340],
@@ -197,74 +198,6 @@ function energyChain(parent: T.Group) {
     link.quaternion.setFromUnitVectors(new T.Vector3(0, 0, -1), chain.getTangentAt(t))
   }
   return g
-}
-
-const smooth = (a: number, b: number, f: number) => T.MathUtils.smoothstep(f, a, b)
-function carousel(parent: T.Group) {
-  const mount = group(parent)
-  const outline: [number, number][] = [
-    [-405, 0],
-    [405, 0],
-    [405, 273],
-    [317, 388],
-    [-310, 388],
-    [-405, 277],
-  ]
-  profile(mount, m.dark, outline, 616, -655, 1725, -99, 4)
-  box(mount, m.carbon, 742, 60, 655, -650, 1701, -91, 5)
-  box(mount, m.red, 759, 26, 54, -653, 1680, 235, 5)
-  for (const z of [-256, 248]) {
-    box(mount, m.gunmetal, 688, 58, 65, -679, 1540, z, 6)
-    box(mount, m.chrome, 600, 11, 54, -645, 1512, z, 3)
-  }
-  box(mount, m.dark, 165, 134, 704, -1000, 1593, 0, 6)
-  for (let i = 0; i < 12; i++) box(mount, m.carbon, 432, 5, 9, -651, 1846 + i * 16, 212, 1)
-  batch(mount)
-  const rail = group(parent, 0, VF2.tableHeight + VF2.maxNose, 0)
-  const wheel = group(rail)
-  const disk = group(wheel)
-  cylinder(disk, m.ivory, 326, 103, 0, -1, 0, 324, 96)
-  cylinder(disk, m.satin, 323, 7, 0, -55, 0, 323, 96)
-  cylinder(disk, m.gunmetal, 313, 10, 0, -63, 0, 313, 96)
-  cylinder(disk, m.base, 259, 42, 0, -76, 0, 258, 80)
-  cylinder(disk, m.black, 69, 34, 0, -104)
-  const labels = canvasMap(2048, 64, (c) => {
-    c.fillStyle = '#282b30'
-    c.font = 'bold 48px sans-serif'
-    c.textAlign = 'center'
-    for (let i = 0; i < 20; i++) c.fillText(String(i + 1), ((i + 0.5) * 2048) / 20, 50)
-  })
-  const label = mesh(
-    disk,
-    new T.MeshStandardMaterial({ map: labels, transparent: true, depthWrite: false }),
-    new T.CylinderGeometry(327, 327, 55, 120, 1, true),
-  )
-  label.rotation.y = Math.PI / 2 - Math.PI / 20
-  const pockets: T.Group[] = []
-  for (let i = 0; i < 20; i++) {
-    const a = (i * Math.PI) / 10
-    const x = 288 * Math.cos(a),
-      z = -288 * Math.sin(a)
-    cylinder(disk, m.black, 33, 6, x, -69, z, 33, 16)
-    const tool = group(wheel, x, -69, z)
-    cylinder(tool, m.steel, 28, 17, 0, -9, 0, 28, 16)
-    cylinder(tool, m.gunmetal, 22, 26, 0, -30, 0, 15, 16)
-    cylinder(tool, m.chrome, TOOLS[i].diameter / 2, 34, 0, -60, 0, TOOLS[i].diameter / 2, 12)
-    batch(tool)
-    pockets.push(tool)
-  }
-  batch(disk)
-  return (s: Controller) => {
-    const f = s.toolChange
-    rail.position.x = -743 + (smooth(0, 0.24, f) - smooth(0.76, 1, f)) * 455
-    const current = s.modal.tool - 1
-    const target = (s.segment?.tool ?? s.modal.tool) - 1
-    const delta = T.MathUtils.euclideanModulo(target - current + 10, 20) - 10
-    wheel.rotation.y = (-(current + delta * smooth(0.34, 0.66, f)) * Math.PI) / 10
-    for (let i = 0; i < pockets.length; i++)
-      pockets[i].visible = i !== (f < 0.33 ? current : f < 0.67 ? -1 : target)
-    return smooth(0.24, 0.34, f) - smooth(0.66, 0.76, f)
-  }
 }
 
 function coolant(parent: T.Group) {
@@ -299,16 +232,16 @@ function coolant(parent: T.Group) {
     depthWrite: false,
   })
   const jets = [-1, 1].map((sign) => {
-    const nozzle = group(g, sign * 56, -48, 51)
+    const nozzle = group(g, 56, -48, 51 * sign)
     tube(
       nozzle,
       water,
       3.1,
       [
         [0, 0, 0],
-        [-22 * sign, -16, -20],
-        [-47 * sign, -42, -43],
-        [-56 * sign, -57, -51],
+        [-22, -16, -20 * sign],
+        [-47, -42, -43 * sign],
+        [-56, -57, -51 * sign],
       ],
       14,
     )
@@ -332,8 +265,8 @@ function coolant(parent: T.Group) {
       if (f < 0.65) {
         const v = f / 0.65
         const spread = (1.5 + v * 5) * seed
-        x = 56 * sign * (1 - v) + Math.sin(a) * spread
-        z = 51 * (1 - v) + Math.cos(a) * spread
+        x = 56 * (1 - v) + Math.sin(a) * spread
+        z = 51 * sign * (1 - v) + Math.cos(a) * spread
         y = -48 - height * (0.67 * v + 0.33 * v * v)
       } else {
         const v = (f - 0.65) / 0.35
@@ -353,22 +286,46 @@ export function spindle(parent: T.Group) {
   const moving = group(parent)
   head(moving)
   const shaft = group(moving)
-  const toolHolder = group(shaft)
-  holder(toolHolder)
-  const bits = TOOLS.map((_, i) => cutter(shaft, i + 1))
   const chain = energyChain(moving)
   chain.position.set(0, 1118, -311)
-  const updateCarousel = carousel(parent)
+  const magazine = carousel(parent)
   const updateWater = coolant(moving)
+  // At transfer the pocket and spindle frames coincide. Keep the same
+  // holder and cutter together, including the cutting tip, throughout M06.
+  const template = new T.Group()
+  holder(template)
+  const tools = magazine.pockets.map((pocket, i) => {
+    const tool = group(pocket)
+    tool.add(template.clone())
+    cutter(tool, i + 1)
+    return tool
+  })
+  let mounted = 0
+  let lastPocket = 1
+  let spin = 0
   return {
     moving,
+    magazine,
+    shaft,
+    tools,
     update(s: Controller, dt: number) {
-      const lift = updateCarousel(s)
-      moving.position.y = VF2.tableHeight + VF2.maxNose + s.machine.z + lift * 105
-      shaft.rotation.y -= s.modal.spindle * dt * Math.min(38, (s.rpm * Math.PI) / 30)
-      const active = s.toolChange >= 0.67 ? s.segment!.tool : s.modal.tool
-      shaft.visible = !!active && (s.toolChange < 0.33 || s.toolChange > 0.67)
-      bits.forEach((b, i) => (b.visible = active === i + 1))
+      const f = s.toolChange
+      // A manual TOOL RELEASE leaves the wheel indexed to the last pocket.
+      if (s.modal.tool) lastPocket = s.modal.tool
+      const pose = exchangePose(s.modal.tool, s.segment?.tool ?? s.modal.tool, f, lastPocket)
+      magazine.update(pose)
+      moving.position.y = VF2.tableHeight + VF2.maxNose + s.machine.z + pose.lift
+      if (mounted !== pose.attached) {
+        if (mounted) magazine.pockets[mounted - 1].add(tools[mounted - 1])
+        mounted = pose.attached
+        if (mounted) shaft.add(tools[mounted - 1])
+        spin = 0
+      }
+      if (s.modal.spindle) {
+        spin -= s.modal.spindle * dt * Math.min(38, (s.rpm * Math.PI) / 30)
+        spin = Math.atan2(Math.sin(spin), Math.cos(spin))
+      }
+      shaft.rotation.y = spin * (1 - T.MathUtils.smoothstep(f, 0, 0.18))
       updateWater(s, dt)
     },
   }

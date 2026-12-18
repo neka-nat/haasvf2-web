@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { ChevronDown, CircleHelp, Gauge, Maximize, Minimize, Settings2, Volume2, VolumeX } from 'lucide-react'
 import { type Pendant } from '../panel/pendant'
 
+// The standalone build embeds this same icon as a data URL.
+const millIcon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.href
+
 export function Header({ s }: { s: Pendant }) {
   const [full, setFull] = useState(false)
   useEffect(() => {
@@ -20,18 +23,11 @@ export function Header({ s }: { s: Pendant }) {
   return (
     <header className="app-header">
       <div className="identity">
-        <svg className="wordmark" viewBox="0 0 105 40" aria-label="Haas">
-          <g fill="currentColor" transform="translate(18 3) skewX(-26)">
-            <path d="M1 2H9V13H16V2H24V33H16V20H9V33H1V20H-8L-7 13H1Z" />
-            <path fillRule="evenodd" d="M25 33L29 2H45L49 33H41L40 26H34L33 33ZM35 20H40L38.5 8H36.5Z" />
-            <path fillRule="evenodd" d="M50 33L54 2H70L74 33H66L65 26H59L58 33ZM60 20H65L63.5 8H61.5Z" />
-            <path d="M96 2H80Q75 2 75 7V16Q75 20 80 20H87V26H76V33H90Q95 33 95 28V18Q95 13 90 13H83V9H96Z" />
-          </g>
-        </svg>
-        <span className="separator" />
+        <img className="mill-icon" src={millIcon} alt="" />
         <h1>
           VF-2 <span>Simulator</span>
         </h1>
+        <span className="unofficial">非公式</span>
       </div>
       <div role="status" className={'state state-' + (s.viseOpen && s.ok && !s.active ? 'hold' : s.status)}>
         <i />
